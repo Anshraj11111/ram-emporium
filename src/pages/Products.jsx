@@ -282,6 +282,7 @@ export default function Products() {
     queryKey: ['products', page, search, category],
     queryFn:  () => productsAPI.list({ page, limit: 20, search, category }).then(r => r.data),
     keepPreviousData: true,
+    staleTime: 0,
   })
 
   const createMut = useMutation({

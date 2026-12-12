@@ -148,6 +148,7 @@ export default function Stock() {
     queryKey: ['products', page, search],
     queryFn: () => productsAPI.list({ page, limit: 20, search }).then(r => r.data),
     keepPreviousData: true,
+    staleTime: 0,
   })
 
   const { data: lowData } = useQuery({

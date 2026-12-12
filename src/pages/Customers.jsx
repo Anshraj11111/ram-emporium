@@ -69,6 +69,7 @@ export default function Customers() {
     queryKey: ['customers', page, search, gstOnly],
     queryFn: () => customersAPI.list({ page, limit: 20, search, gstOnly }).then(r => r.data),
     keepPreviousData: true,
+    staleTime: 0,
   })
 
   const createMut = useMutation({

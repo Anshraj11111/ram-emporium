@@ -320,6 +320,7 @@ export default function CustomBilling() {
     queryKey: ['custom-bills', page, search],
     queryFn:  () => customBillsAPI.list({ page, limit: 20, search }).then(r => r.data),
     keepPreviousData: true,
+    staleTime: 0,
   })
 
   const { data: billDetail } = useQuery({

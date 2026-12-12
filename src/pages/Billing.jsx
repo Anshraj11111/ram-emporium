@@ -663,6 +663,7 @@ export default function Billing() {
     queryKey: ['bills', page, search, typeFilter],
     queryFn: () => billsAPI.list({ page, limit: 20, search, type: typeFilter }).then(r => r.data),
     keepPreviousData: true,
+    staleTime: 0,
   })
 
   const { data: billDetail } = useQuery({

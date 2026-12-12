@@ -322,6 +322,7 @@ export default function Quotations() {
     queryKey: ['quotations', page, search, status],
     queryFn: () => quotationsAPI.list({ page, limit: 20, search, status }).then(r => r.data),
     keepPreviousData: true,
+    staleTime: 0,
   })
 
   // Fetch full detail when editing

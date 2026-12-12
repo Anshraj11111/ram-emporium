@@ -10,7 +10,7 @@ export default function SearchInput({
   onChange,
   placeholder = 'Search…',
   className,
-  debounce = 300,
+  debounce = 150,
 }) {
   const [localValue, setLocalValue] = useState(value || '')
   const inputRef = useRef()

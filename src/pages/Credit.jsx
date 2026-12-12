@@ -250,6 +250,7 @@ export default function Credit() {
     queryKey: ['credit', page, search],
     queryFn:  () => creditAPI.list({ page, limit: 20, search }).then(r => r.data),
     keepPreviousData: true,
+    staleTime: 0,
   })
 
   const markPaidMut = useMutation({

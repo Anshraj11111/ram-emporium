@@ -72,6 +72,8 @@ export default function Reports() {
   const [historyEnd,   setHistoryEnd]   = useState('')
   const [historyProduct, setHistoryProduct] = useState('')
   const [expandedProduct, setExpandedProduct] = useState(null)
+  const [lowStockSearch, setLowStockSearch] = useState('')
+  const [lowStockSearch, setLowStockSearch] = useState('')
 
   const stockHistory = useQuery({
     queryKey: ['report-stock-history', historyStart, historyEnd, historyProduct],
@@ -304,23 +306,57 @@ export default function Reports() {
       {/* ── Low Stock ── */}
       {tab === 'low-stock' && (
         <div className="space-y-2">
+          {/* Search bar */}
+          <div className="glass rounded-2xl px-4 py-2.5 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="text-slate-500 flex-shrink-0"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input
+              type="text"
+              placeholder="Search by product name or SKU..."
+              className="bg-transparent text-sm text-slate-200 placeholder-slate-500 outline-none flex-1"
+              value={lowStockSearch}
+              onChange={e => setLowStockSearch(e.target.value)}
+            />
+            {lowStockSearch && (
+              <button onClick={() => setLowStockSearch('')} className="text-slate-500 hover:text-slate-300 text-xs">✕</button>
+            )}
+          </div>
+
           {lowStock.isLoading
             ? [...Array(4)].map((_,i) => <div key={i} className="glass rounded-2xl p-4"><div className="skeleton h-4 w-3/4 rounded" /></div>)
-            : (lowStock.data || []).length === 0
-            ? <div className="glass rounded-2xl p-10 text-center text-slate-500">All stock levels OK ✓</div>
-            : (lowStock.data || []).map(p => (
-                <div key={p._id} className="glass rounded-2xl p-4 flex items-center gap-3">
-                  <AlertTriangle size={16} className="text-amber-400 flex-shrink-0" />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-slate-200 truncate">{p.name}</p>
-                    <code className="text-xs text-brand-400">{p.sku}</code>
+            : (() => {
+                const filtered = (lowStock.data || []).filter(p =>
+                  !lowStockSearch ||
+                  p.name?.toLowerCase().includes(lowStockSearch.toLowerCase()) ||
+                  p.sku?.toLowerCase().includes(lowStockSearch.toLowerCase())
+                )
+                if (filtered.length === 0) return (
+                  <div className="glass rounded-2xl p-10 text-center text-slate-500">
+                    {lowStockSearch ? `No products matching "${lowStockSearch}"` : 'All stock levels OK ✓'}
                   </div>
-                  <div className="text-right flex-shrink-0">
-                    <p className="text-base font-bold text-amber-400">{p.stockQty}</p>
-                    <p className="text-xs text-slate-500">min {p.minStockLevel} {p.unit}</p>
+                )
+                return filtered.map(p => (
+                  <div key={p._id} className="glass rounded-2xl p-4 flex items-center gap-3">
+                    <AlertTriangle size={16} className="text-amber-400 flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-slate-200 truncate">
+                        {lowStockSearch
+                          ? p.name.split(new RegExp(`(${lowStockSearch})`, 'gi')).map((part, i) =>
+                              part.toLowerCase() === lowStockSearch.toLowerCase()
+                                ? <mark key={i} className="bg-brand-500/40 text-brand-200 rounded px-0.5">{part}</mark>
+                                : part
+                            )
+                          : p.name}
+                      </p>
+                      <code className="text-xs text-brand-400">{p.sku}</code>
+                    </div>
+                    <div className="text-right flex-shrink-0">
+                      <p className="text-base font-bold text-amber-400">{p.stockQty}</p>
+                      <p className="text-xs text-slate-500">min {p.minStockLevel} {p.unit}</p>
+                    </div>
                   </div>
-                </div>
-              ))}
+                ))
+              })()
+          }
         </div>
       )}
 
