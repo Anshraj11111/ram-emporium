@@ -73,7 +73,6 @@ export default function Reports() {
   const [historyProduct, setHistoryProduct] = useState('')
   const [expandedProduct, setExpandedProduct] = useState(null)
   const [lowStockSearch, setLowStockSearch] = useState('')
-  const [lowStockSearch, setLowStockSearch] = useState('')
 
   const stockHistory = useQuery({
     queryKey: ['report-stock-history', historyStart, historyEnd, historyProduct],
