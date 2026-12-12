@@ -15,6 +15,7 @@ import Pagination from '../components/ui/Pagination'
 import { Table, Th, Td } from '../components/ui/Table'
 import { TableSkeleton } from '../components/ui/Skeleton'
 import ConfirmDialog from '../components/ui/ConfirmDialog'
+import DescriptionAutocomplete from '../components/billing/DescriptionAutocomplete'
 
 const round2 = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100
 
@@ -35,7 +36,7 @@ function calcItem(item) {
 
 // ── Custom Bill Form ──────────────────────────────
 function CustomBillForm({ onSubmit, loading, initialData }) {
-  const { register, control, handleSubmit, watch } = useForm({
+  const { register, control, handleSubmit, watch, setValue } = useForm({
     defaultValues: initialData || {
       paymentMode: 'CASH',
       items: [{ description: '', qty: 1, unit: 'PCS', rate: '', discount: 0, cgst: 0, sgst: 0 }],
@@ -100,13 +101,7 @@ function CustomBillForm({ onSubmit, loading, initialData }) {
 
         {/* Items */}
         <div>
-          <div className="flex items-center justify-between mb-2">
-            <label className="form-label mb-0">Items *</label>
-            <button type="button" className="btn-secondary text-xs px-3 py-1.5"
-              onClick={() => append({ description: '', qty: 1, unit: 'PCS', rate: '', discount: 0, cgst: 0, sgst: 0 })}>
-              <Plus size={13} /> Add Item
-            </button>
-          </div>
+          <label className="form-label mb-2">Items *</label>
 
           <div className="space-y-3">
             {fields.map((field, idx) => {
@@ -121,10 +116,10 @@ function CustomBillForm({ onSubmit, loading, initialData }) {
                 <div key={field.id} className="glass-dark rounded-xl p-3 space-y-2.5">
                   {/* Description */}
                   <div className="flex items-center gap-2">
-                    <input
-                      className="glass-input rounded-xl px-3 py-2 text-sm flex-1"
+                    <DescriptionAutocomplete
+                      value={watch(`items.${idx}.description`) || ''}
+                      onChange={v => setValue(`items.${idx}.description`, v)}
                       placeholder="Item description (e.g. Aluminium Pipe 1 inch)"
-                      {...register(`items.${idx}.description`)}
                     />
                     <button type="button" className="btn-icon w-8 h-8 hover:text-rose-400 flex-shrink-0"
                       onClick={() => fields.length > 1 && remove(idx)}>
@@ -215,7 +210,11 @@ function CustomBillForm({ onSubmit, loading, initialData }) {
       </div>
 
       {/* Submit */}
-      <div className="flex justify-end pt-4 border-t border-white/5 mt-2">
+      <div className="flex items-center justify-between gap-2 pt-4 border-t border-white/5 mt-2">
+        <button type="button" className="btn-secondary text-sm px-4 py-2.5 flex items-center gap-2"
+          onClick={() => append({ description: '', qty: 1, unit: 'PCS', rate: '', discount: 0, cgst: 0, sgst: 0 })}>
+          <Plus size={14} /> Add Item
+        </button>
         <Button type="submit" loading={loading} disabled={fields.length === 0} size="lg">
           <Receipt size={16} /><span>{initialData ? 'Update Custom Bill' : 'Generate Custom Bill'}</span>
         </Button>
