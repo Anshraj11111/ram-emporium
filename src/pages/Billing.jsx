@@ -195,6 +195,21 @@ function BillForm({ onSubmit, loading, shopSettings }) {
         </div>
       )}
 
+      {/* Search + Manual — between items and discount */}
+      <div className="flex gap-2">
+        <div className="flex-1">
+          <ProductSearchInput onSelect={addProduct} excludeIds={addedIds} />
+        </div>
+        <button
+          type="button"
+          onClick={addManualItem}
+          className="btn-secondary rounded-xl px-4 py-2.5 text-sm flex items-center gap-2 flex-shrink-0"
+        >
+          <PlusCircle size={15} />
+          <span className="hidden sm:inline">Manual</span>
+        </button>
+      </div>
+
       {/* Totals */}
       {fields.length > 0 && (
         <div className="glass-dark rounded-2xl p-4 space-y-2">
@@ -254,23 +269,7 @@ function BillForm({ onSubmit, loading, shopSettings }) {
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-2 pt-1">
-        {/* Search + Manual — moved to bottom left */}
-        <div className="flex gap-2 flex-1">
-          <div className="flex-1">
-            <ProductSearchInput onSelect={addProduct} excludeIds={addedIds} />
-          </div>
-          <button
-            type="button"
-            onClick={addManualItem}
-            className="btn-secondary rounded-xl px-4 py-2.5 text-sm flex items-center gap-2 flex-shrink-0"
-            title="Add manual item"
-          >
-            <PlusCircle size={15} />
-            <span className="hidden sm:inline">Manual</span>
-          </button>
-        </div>
-        {/* Generate Bill — right */}
+      <div className="flex justify-end pt-1">
         <Button type="submit" loading={loading} disabled={fields.length === 0} size="lg" className="flex-shrink-0">
           <Receipt size={16} /><span>Generate Bill</span>
         </Button>
